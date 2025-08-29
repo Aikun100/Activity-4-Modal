@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Form Modal</title>
+<style>
+body {font-family: Arial;}
+.modalbox{
+display:none;
+position:fixed;
+top:0;left:0;right:0;bottom:0;
+background:rgba(0,0,0,0.5);
+justify-content:center;align-items:center;
+}
+.modalcontent{
+background:white;padding:15px;width:280px;border-radius:5px;
+}
+.modalcontent.shake{animation:shake 0.3s;}
+@keyframes shake{
+0%{transform:translateX(0);}25%{transform:translateX(-5px);}
+50%{transform:translateX(5px);}75%{transform:translateX(-5px);}
+100%{transform:translateX(0);}
+}
+label{display:block;margin-top:7px;}
+input,select,button{width:100%;margin-top:3px;padding:5px;}
+#output{margin-top:20px;background:#eee;padding:10px;border:1px solid #ccc;}
+.psnote{margin-top:10px;font-size:12px;color:#333;}
+</style>
+</head>
+<body>
+
+<button id="btn1">open form(ctrl+n)</button>
+
+<div class="modalbox" id="mymodal">
+ <div class="modalcontent" id="modalbox">
+   <form id="theform">
+     <label>name:</label>
+     <input type="text" id="myname">
+     <label>age:</label>
+     <input type="number" id="myage">
+     <label>gender:</label>
+     <select id="mygender">
+       <option value="">--select--</option>
+       <option>Male</option>
+       <option>Female</option>
+       <option>Other</option>
+     </select>
+     <div id="otherdiv" style="display:none;">
+       <label>other gender:</label>
+       <input type="text" id="othertext">
+     </div>
+     <button type="submit">submit</button>
+   </form>
+   <div class="psnote">
+     ctrl+n=open form<br>
+     enter=next textbox<br>
+     esc=clear current<br>
+     alt+1=clear all
+   </div>
+ </div>
+</div>
+
+<div id="output"></div>
+
+<script>
+var modal = document.getElementById("mymodal");
+var box = document.getElementById("modalbox");
+var theform = document.getElementById("theform");
+var mygender = document.getElementById("mygender");
+var otherdiv = document.getElementById("otherdiv");
+
+document.getElementById("btn1").onclick=function(){
+ modal.style.display="flex";
+ document.getElementById("myname").focus();
+}
+
+document.addEventListener("keydown",function(e){
+ if(e.ctrlKey && e.key=="n"){
+  e.preventDefault();
+  modal.style.display="flex";
+  document.getElementById("myname").focus();
+ }
+});
+
+mygender.addEventListener("change",function(){
+ if(mygender.value=="Other"){
+  otherdiv.style.display="block";
+ }else{
+  otherdiv.style.display="none";
+  document.getElementById("othertext").value="";
+ }
+});
+
+theform.addEventListener("submit",function(e){
+ e.preventDefault();
+ var myname=document.getElementById("myname").value.trim();
+ var myage=document.getElementById("myage").value.trim();
+ var mygender=document.getElementById("mygender").value;
+ var othertext=document.getElementById("othertext").value.trim();
+ if(myname==""||myage==""||mygender==""||(mygender=="Other"&&othertext=="")){
+   box.classList.add("shake");
+   setTimeout(function(){box.classList.remove("shake");},400);
+   return;
+ }
+ if(mygender=="Other"){mygender=othertext;}
+ var data={name:myname,age:myage,gender:mygender};
+ localStorage.setItem("userdata",JSON.stringify(data));
+ document.getElementById("output").innerHTML="name: "+data.name+"<br>age: "+data.age+"<br>gender: "+data.gender;
+ modal.style.display="none";
+});
+
+window.onload=function(){
+ var saved=localStorage.getItem("userdata");
+ if(saved){
+  var d=JSON.parse(saved);
+  document.getElementById("output").innerHTML="name: "+d.name+"<br>age: "+d.age+"<br>gender: "+d.gender;
+ }
+}
+
+theform.addEventListener("keydown",function(e){
+ var inputs=Array.from(theform.querySelectorAll("input,select"));
+ var i=inputs.indexOf(document.activeElement);
+ if(e.key=="Enter"){
+   e.preventDefault();
+   if(i>=0 && i<inputs.length-1){
+    inputs[i+1].focus();
+   }
+ }
+ if(e.key=="Escape"){
+   e.preventDefault();
+   if(document.activeElement.tagName=="INPUT"||document.activeElement.tagName=="SELECT"){
+    document.activeElement.value="";
+   }
+ }
+ if(e.altKey && e.key=="1"){
+   e.preventDefault();
+   inputs.forEach(function(el){el.value="";});
+   mygender.value="";
+   otherdiv.style.display="none";
+ }
+});
+</script>
+
+</body>
+</html>
